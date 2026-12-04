@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 db.sqlite3
-staticfiles/
+staticfiles/*
+!staticfiles/.gitkeep
 .pytest_cache/
 .DS_Store

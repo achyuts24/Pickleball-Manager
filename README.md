@@ -139,6 +139,30 @@ everything, and the AI never changes the database.
 
 ---
 
+## Deploying to Render (free)
+
+The project includes everything Render needs: `render.yaml` (what to create), `build.sh` (runs on
+every deploy) and `.python-version`.
+
+1. Sign up at <https://render.com> with your GitHub account, and allow Render to access the
+   `Pickleball-Manager` repository.
+2. In the Render dashboard click **New → Blueprint**, pick the repository, and fill in the values it
+   asks for:
+   - `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`: your admin login for `/admin/`
+   - `DEMO_PASSWORD`: the password for all demo accounts (don't reuse `pickleball123`, since it's
+     published above)
+3. Click **Apply**. Render creates the PostgreSQL database and the website, then runs `build.sh`,
+   which sets up the database, your admin account and the demo league. The site appears at
+   `https://pickleball-manager.onrender.com` (or a similar address shown in the dashboard).
+
+Free plan limits:
+- The site sleeps after 15 minutes without visitors; the next visit takes about a minute to load.
+- Render deletes free databases 30 days after creation (plus a 14-day grace period).
+- To turn on the AI assistant online, add `AI_ENABLED=True` and `ANTHROPIC_API_KEY` under the web
+  service's **Environment** tab.
+
+---
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -161,7 +185,8 @@ scheduling/           schedule builder (scheduling/services.py), matches, My sch
 scoring/              score entry and confirmation, audit log, standings, public pages
 ai_assistant/         optional AI features
 templates/            HTML pages
-e2e/                  end-to-end test of the whole demo scenario
+e2e/                  end-to-end tests of the whole site
+render.yaml, build.sh deployment to Render
 ```
 
 Most of the logic lives in each app's `services.py`, and the views stay short.

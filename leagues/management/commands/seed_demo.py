@@ -3,13 +3,15 @@
     python manage.py seed_demo            # create (or refresh) the demo
     python manage.py seed_demo --reset    # delete the demo league first, then recreate it
 
-Everyone's password is "pickleball123". Week 1 is two weeks ago (all scores confirmed),
+Everyone's password is "pickleball123", or the DEMO_PASSWORD environment variable if it's set
+(use that on a public website, since this default is published in the README). Week 1 is two weeks ago (all scores confirmed),
 week 2 last week (a mix of confirmed, awaiting-confirmation and disputed), weeks 3–4 upcoming.
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import os
 import random
 from typing import Any
 
@@ -27,7 +29,11 @@ from scoring import services as scoring
 
 DEMO_NAME = "Demo Winter Mixed League"
 DEMO_SLUG = "demo-winter-mixed-league"
-PASSWORD = "pickleball123"
+DEFAULT_PASSWORD = "pickleball123"
+
+
+def demo_password() -> str:
+    return os.environ.get("DEMO_PASSWORD") or DEFAULT_PASSWORD
 PLAYERS = [
     # (first, last, gender) — men and women alternate so pairs are mixed
     ("Alex", "Adams", "M"), ("Bea", "Brooks", "F"),
@@ -141,7 +147,7 @@ class Command(BaseCommand):
         user, _ = User.objects.update_or_create(
             email=email, defaults={"first_name": first, "last_name": last, "gender": gender, "skill_level": skill}
         )
-        user.set_password(PASSWORD)
+        user.set_password(demo_password())
         user.save()
         return user
 
@@ -155,7 +161,7 @@ class Command(BaseCommand):
 
     def _print_logins(self, comp: Competition) -> None:
         self.stdout.write(
-            "\nDemo logins (password: pickleball123)\n"
+            f"\nDemo logins (password: {'set by DEMO_PASSWORD' if os.environ.get('DEMO_PASSWORD') else DEFAULT_PASSWORD})\n"
             "  organizer@demo.test   organizer (admin of the demo league)\n"
             "  coadmin@demo.test     co-admin organizer\n"
             "  alex@demo.test … hana@demo.test   players (Alex & Bea = Kitchen Kings, ...)\n"
