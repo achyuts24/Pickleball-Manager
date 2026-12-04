@@ -1,0 +1,19 @@
+{% extends "scoring/public/_base.html" %}
+{% block page_title %}Results{% endblock %}
+{% block public_content %}
+{% for session, matches in by_session.items %}
+  <h2 class="h6 mt-3">{{ session.name }} · {{ session.date|date:"D M j" }}</h2>
+  <div class="list-group mb-2">
+    {% for m in matches %}
+      {% with win=m.winner_side %}
+      <div class="list-group-item small d-flex justify-content-between flex-wrap gap-1">
+        <span><span class="{% if win == 'A' %}fw-bold{% endif %}">{{ m.label_a }}</span> vs <span class="{% if win == 'B' %}fw-bold{% endif %}">{{ m.label_b }}</span></span>
+        <span class="fw-semibold">{% if m.status == 'FORFEIT' %}Forfeit{% else %}{{ m.score_a }}–{{ m.score_b }}{% endif %}</span>
+      </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+{% empty %}
+  <p class="text-muted">No confirmed results yet.</p>
+{% endfor %}
+{% endblock %}

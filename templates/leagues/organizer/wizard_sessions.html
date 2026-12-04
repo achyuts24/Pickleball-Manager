@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load form_tags %}
+{% block title %}Sessions · Pickleball Manager{% endblock %}
+{% block content %}
+{% include "leagues/organizer/_wizard_nav.html" %}
+<p>Set how many games happen in each session. They must add up to <strong>{{ total }}</strong> games in total.</p>
+<form method="post">{% csrf_token %}
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}
+    <div class="alert alert-danger">{% for e in formset.non_form_errors %}{{ e }}{% endfor %}</div>
+  {% endif %}
+  <div class="row g-3">
+    {% for form in formset %}
+      <div class="col-12 col-lg-6">
+        <div class="card h-100"><div class="card-body">
+          {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+          {% if form.non_field_errors %}<div class="alert alert-danger py-1">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          <div class="row g-2">
+            <div class="col-8">
+              <label class="form-label small mb-0" for="{{ form.name.id_for_label }}">Name</label>
+              {{ form.name|bs }}
+            </div>
+            <div class="col-4">
+              <label class="form-label small mb-0 fw-semibold" for="{{ form.planned_games.id_for_label }}">Games</label>
+              {{ form.planned_games|bs }}
+            </div>
+            <div class="col-12 col-sm-4">
+              <label class="form-label small mb-0" for="{{ form.date.id_for_label }}">Date</label>
+              {{ form.date|bs }}
+              {% for e in form.date.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-6 col-sm-4">
+              <label class="form-label small mb-0" for="{{ form.start_time.id_for_label }}">Start</label>
+              {{ form.start_time|bs }}
+            </div>
+            <div class="col-6 col-sm-4">
+              <label class="form-label small mb-0" for="{{ form.end_time.id_for_label }}">Window ends</label>
+              {{ form.end_time|bs }}
+              {% for e in form.end_time.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <span class="form-label small d-block mb-1">Courts</span>
+              <div class="d-flex flex-wrap gap-3">
+                {% for cb in form.courts %}
+                  <div class="form-check">{{ cb.tag }} <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>
+                {% endfor %}
+              </div>
+              {% for e in form.courts.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+        </div></div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="d-flex gap-2 mt-3 flex-wrap">
+    <button class="btn btn-outline-success" type="submit" name="suggest_split" value="1" formnovalidate>Suggest split</button>
+    <button class="btn btn-success" type="submit">Save sessions</button>
+  </div>
+</form>
+{% endblock %}

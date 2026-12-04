@@ -1,0 +1,10 @@
+{% extends "registration/_card.html" %}
+{% block card_title %}Sign up{% endblock %}
+{% block card_heading %}Create your account{% endblock %}
+{% block card_body %}
+<form method="post">{% csrf_token %}
+  {% include "_form_fields.html" with form=form %}
+  <button class="btn btn-success w-100" type="submit">Sign up</button>
+</form>
+<p class="mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

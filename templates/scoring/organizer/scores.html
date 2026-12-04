@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Scores · {{ competition.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 mb-0">Scores · {{ competition.name }}</h1>
+  <a href="{% url 'leagues:manage' competition.pk %}" class="btn btn-sm btn-outline-secondary">Back to overview</a>
+</div>
+
+<h2 class="h6">Needs attention ({{ attention|length }})</h2>
+{% if attention %}
+  <div class="list-group mb-4">
+    {% for m in attention %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between flex-wrap gap-1" href="{% url 'scoring:match_detail' m.pk %}">
+        <span>{{ m }} <span class="text-muted small">· {{ m.round.session.name }} {{ m.round.start_time|time:"g:i A" }} · {{ m.court.name }}</span></span>
+        <span><span class="fw-semibold">{{ m.score_a }}–{{ m.score_b }}</span>
+          <span class="badge text-bg-{% if m.status == 'DISPUTED' %}danger{% else %}warning{% endif %}">{{ m.get_status_display }}</span></span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted small">No disputed or unconfirmed scores.</p>
+{% endif %}
+
+<h2 class="h6">All matches</h2>
+<div class="table-responsive">
+  <table class="table table-sm small align-middle">
+    <thead><tr><th>Session</th><th>Time</th><th>Court</th><th>Match</th><th>Score</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for m in matches %}
+        <tr>
+          <td>{{ m.round.session.name }}</td><td>{{ m.round.start_time|time:"g:i A" }}</td><td>{{ m.court.name }}</td>
+          <td>{{ m }}</td>
+          <td>{% if m.score_a is not None %}{{ m.score_a }}–{{ m.score_b }}{% elif m.status == 'FORFEIT' %}FF{% else %}—{% endif %}</td>
+          <td><span class="badge text-bg-{% if m.status == 'CONFIRMED' %}success{% elif m.status == 'DISPUTED' %}danger{% elif m.status == 'SUBMITTED' %}warning{% elif m.status == 'FORFEIT' %}dark{% else %}light border{% endif %}">{{ m.get_status_display }}</span></td>
+          <td><a href="{% url 'scoring:match_detail' m.pk %}">Open</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="7" class="text-muted">No matches yet. Generate the schedule first.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

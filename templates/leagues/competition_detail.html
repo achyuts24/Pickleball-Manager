@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ competition.name }} · Pickleball Manager{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+  <h1 class="h4 mb-0">{{ competition.name }}</h1>
+  <span class="badge text-bg-{% if competition.status == 'REG_OPEN' %}primary{% else %}secondary{% endif %}">{{ competition.get_status_display }}</span>
+</div>
+<p class="text-muted">
+  {{ competition.get_format_display }} · {{ competition.division }} · {{ competition.event_type }}<br>
+  📍 {{ competition.venue_name }}{% if competition.venue_address %}, {{ competition.venue_address }}{% endif %}
+</p>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if is_admin %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'leagues:manage' competition.pk %}">Manage (organizer)</a>{% endif %}
+  <a class="btn btn-sm btn-outline-success" href="{% url 'scoring:public_standings' competition.slug %}">Standings</a>
+  <a class="btn btn-sm btn-outline-success" href="{% url 'scoring:public_schedule' competition.slug %}">Schedule &amp; scores</a>
+</div>
+
+{# --- My registration ------------------------------------------------------ #}
+<div class="card mb-3"><div class="card-body">
+  {% if my_reg %}
+    {% if my_reg.is_pending_invitation %}
+      <h2 class="h6"><strong>{{ my_reg.invited_by }}</strong> invited you to be their partner</h2>
+      <form method="post" action="{% url 'leagues:respond_invitation' competition.slug %}" class="row g-2 align-items-end">{% csrf_token %}
+        <div class="col-12 col-sm-5">
+          <label class="form-label small mb-0" for="id_desired_games">Games you'd like to play (optional)</label>
+          <input class="form-control" type="number" min="1" max="200" name="desired_games" id="id_desired_games">
+        </div>
+        <div class="col-6 col-sm-3"><button class="btn btn-success w-100" name="response" value="accept" type="submit">Accept</button></div>
+        <div class="col-6 col-sm-3"><button class="btn btn-outline-danger w-100" name="response" value="decline" type="submit">Decline</button></div>
+      </form>
+    {% else %}
+      <h2 class="h6">You're registered · <span class="badge text-bg-{% if my_reg.status == 'APPROVED' %}success{% elif my_reg.status == 'WAITLIST' %}info{% else %}warning{% endif %}">{{ my_reg.get_status_display }}</span></h2>
+      <p class="mb-2 small">
+        {% if my_reg.team %}Team: <strong>{{ my_reg.team }}</strong>
+        {% elif my_reg.partner %}Partner: {{ my_reg.partner }}{% if not my_reg.partner_confirmed %} (waiting for them to accept){% endif %}
+        {% elif my_reg.needs_partner %}Waiting for the organizer to pair you with a partner.
+        {% endif %}
+        {% if my_reg.desired_games %}<br>Desired games: {{ my_reg.desired_games }}{% endif %}
+      </p>
+      {% if competition.is_editable_setup %}
+        <form method="post" action="{% url 'leagues:withdraw' competition.slug %}" onsubmit="return confirm('Withdraw from this competition?');">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  {% elif reg_open %}
+    {% if eligibility_problems %}
+      <h2 class="h6">You can't register for this one</h2>
+      <ul class="small mb-0">{% for p in eligibility_problems %}<li>{{ p }}</li>{% endfor %}</ul>
+      <p class="small text-muted mb-0">If you think this is wrong, ask the organizer. They can add you with an override.</p>
+    {% else %}
+      {% if is_full %}<p class="small text-info-emphasis">The competition is full. New registrations go on the waitlist.</p>{% endif %}
+      <a class="btn btn-success" href="{% url 'leagues:register' competition.slug %}">Register</a>
+    {% endif %}
+  {% else %}
+    <p class="mb-0 text-muted">Registration is {% if competition.status == 'REG_OPEN' %}not open right now ({{ competition.registration_opens|date:"M j"|default:"" }}–{{ competition.registration_closes|date:"M j"|default:"" }}){% else %}closed{% endif %}.</p>
+  {% endif %}
+</div></div>
+
+{# --- Details --------------------------------------------------------------- #}
+<div class="card mb-3"><div class="card-body small">
+  <dl class="row mb-0">
+    <dt class="col-5">Dates</dt><dd class="col-7">{{ competition.start_date|date:"M j" }}{% if competition.end_date != competition.start_date %} – {{ competition.end_date|date:"M j, Y" }}{% else %}, {{ competition.start_date|date:"Y" }}{% endif %}</dd>
+    <dt class="col-5">Format</dt><dd class="col-7">{{ competition.get_rr_mode_display }} · {{ total_games }} games</dd>
+    <dt class="col-5">Rules</dt><dd class="col-7">Games to {{ competition.points_to_win }}{% if competition.win_by_two %}, win by 2{% endif %}</dd>
+    <dt class="col-5">Standings</dt><dd class="col-7">{{ competition.get_standings_method_display }}</dd>
+  </dl>
+</div></div>
+
+<h2 class="h6">Sessions</h2>
+<ul class="list-group mb-3">
+  {% for s in sessions %}
+    <li class="list-group-item small d-flex justify-content-between flex-wrap">
+      <span><strong>{{ s.name }}</strong> · {{ s.date|date:"D M j" }}
+        {% if competition.status != 'DRAFT' and competition.status != 'REG_OPEN' %}· <a href="{% url 'scheduling:session_grid' competition.slug s.number %}">court grid</a>{% endif %}</span>
+      <span class="text-muted">{{ s.start_time|time:"g:i A" }}{% if s.end_time %}–{{ s.end_time|time:"g:i A" }}{% endif %} · {{ s.planned_games }} games · {{ s.courts.all|length }} court{{ s.courts.all|length|pluralize }}</span>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

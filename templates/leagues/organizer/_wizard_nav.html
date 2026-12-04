@@ -1,0 +1,20 @@
+{# Wizard step tabs. Steps after "basics" need a saved competition. #}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 mb-0">{% if competition %}{{ competition.name }}{% else %}New competition{% endif %}</h1>
+  {% if competition %}<a href="{% url 'leagues:manage' competition.pk %}" class="btn btn-sm btn-outline-secondary">Back to overview</a>{% endif %}
+</div>
+<ul class="nav nav-pills nav-fill flex-nowrap overflow-auto mb-4 small">
+  {% for key, label in steps %}
+    <li class="nav-item">
+      {% if competition %}
+        {% if key == "basics" %}{% url 'leagues:wizard_basics_edit' competition.pk as step_url %}
+        {% elif key == "dates" %}{% url 'leagues:wizard_dates' competition.pk as step_url %}
+        {% elif key == "courts" %}{% url 'leagues:wizard_courts' competition.pk as step_url %}
+        {% else %}{% url 'leagues:wizard_sessions' competition.pk as step_url %}{% endif %}
+        <a class="nav-link text-nowrap {% if key == current_step %}active bg-success{% endif %}" href="{{ step_url }}">{{ forloop.counter }}. {{ label }}</a>
+      {% else %}
+        <span class="nav-link text-nowrap {% if key == current_step %}active bg-success{% else %}disabled{% endif %}">{{ forloop.counter }}. {{ label }}</span>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

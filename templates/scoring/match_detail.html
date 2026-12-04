@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Match · {{ competition.name }}{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width: 560px;">
+  <p class="text-muted small mb-2">
+    <a href="{{ competition.get_absolute_url }}">{{ competition.name }}</a> ·
+    {{ match.round.session.name }} · {{ match.round.session.date|date:"D M j" }}, {{ match.round.start_time|time:"g:i A" }} ·
+    <strong>{{ match.court.name }}</strong>
+  </p>
+  {% include "scoring/_score_panel.html" %}
+  <div class="mt-3 d-flex flex-wrap gap-3 small">
+    <a href="{% url 'scheduling:my_schedule' %}">My schedule</a>
+    {% if is_admin %}<a href="{% url 'scoring:scores' competition.pk %}">All scores (organizer)</a>{% endif %}
+    <a href="{% url 'scoring:public_standings' competition.slug %}">Standings</a>
+  </div>
+</div>
+{% endblock %}

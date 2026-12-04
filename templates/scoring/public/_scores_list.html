@@ -1,0 +1,26 @@
+{% if session %}
+  <p class="small text-muted mb-2">{{ session.name }} · {{ session.date|date:"l, M j" }} · updated {{ now|time:"g:i:s A" }} (refreshes every 30 s)</p>
+  <div class="row g-2">
+    {% for m in matches %}
+      {% with win=m.winner_side %}
+      <div class="col-12 col-md-6">
+        <div class="card h-100 {% if m.status == 'CONFIRMED' or m.status == 'FORFEIT' %}border-success{% elif m.status == 'SUBMITTED' %}border-warning{% elif m.status == 'DISPUTED' %}border-danger{% endif %}"><div class="card-body py-2">
+          <div class="d-flex justify-content-between small text-muted"><span>{{ m.round.start_time|time:"g:i A" }} · {{ m.court.name }}</span><span>{{ m.get_status_display }}</span></div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="{% if win == 'A' %}fw-bold{% endif %}">{{ m.label_a }}</span>
+            <span class="fs-5 fw-semibold">{% if m.status == 'FORFEIT' %}{% if win == 'A' %}W{% else %}FF{% endif %}{% else %}{{ m.score_a|default_if_none:"" }}{% endif %}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="{% if win == 'B' %}fw-bold{% endif %}">{{ m.label_b }}</span>
+            <span class="fs-5 fw-semibold">{% if m.status == 'FORFEIT' %}{% if win == 'B' %}W{% else %}FF{% endif %}{% else %}{{ m.score_b|default_if_none:"" }}{% endif %}</span>
+          </div>
+        </div></div>
+      </div>
+      {% endwith %}
+    {% empty %}
+      <p class="text-muted">No matches in this session.</p>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No sessions scheduled.</p>
+{% endif %}

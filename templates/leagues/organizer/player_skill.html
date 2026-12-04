@@ -1,0 +1,10 @@
+{% extends "registration/_card.html" %}
+{% block card_title %}Skill level{% endblock %}
+{% block card_heading %}Skill level for {{ player }}{% endblock %}
+{% block card_body %}
+<form method="post">{% csrf_token %}
+  {% include "_form_fields.html" with form=form %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-success w-100" type="submit">Save</button>
+</form>
+{% endblock %}

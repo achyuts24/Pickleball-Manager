@@ -1,0 +1,43 @@
+{% extends "scoring/public/_base.html" %}
+{% block page_title %}Overview{% endblock %}
+{% block public_content %}
+<div class="row g-3">
+  <div class="col-12 col-md-7">
+    <div class="card mb-3"><div class="card-body small">
+      <dl class="row mb-0">
+        <dt class="col-5">Dates</dt><dd class="col-7">{{ competition.start_date|date:"M j" }}{% if competition.end_date != competition.start_date %} – {{ competition.end_date|date:"M j, Y" }}{% else %}, {{ competition.start_date|date:"Y" }}{% endif %}</dd>
+        <dt class="col-5">Venue</dt><dd class="col-7">{{ competition.venue_name }}{% if competition.venue_address %}<br>{{ competition.venue_address }}{% endif %}</dd>
+        <dt class="col-5">Rules</dt><dd class="col-7">Games to {{ competition.points_to_win }}{% if competition.win_by_two %}, win by 2{% endif %}</dd>
+        <dt class="col-5">Standings</dt><dd class="col-7">{{ competition.get_standings_method_display }}</dd>
+      </dl>
+    </div></div>
+
+    {% if leaders %}
+      <div class="card mb-3"><div class="card-body">
+        <h2 class="h6">Leaders</h2>
+        <ol class="mb-0 small">{% for r in leaders %}<li><strong>{{ r.name }}</strong> · {{ r.w }}–{{ r.l }}, {{ r.pf }} pts</li>{% endfor %}</ol>
+        <a class="small" href="{% url 'scoring:public_standings' competition.slug %}">Full standings →</a>
+      </div></div>
+    {% endif %}
+
+    <h2 class="h6">Sessions</h2>
+    <div class="list-group mb-3">
+      {% for s in sessions %}
+        <a class="list-group-item list-group-item-action small d-flex justify-content-between flex-wrap" href="{% url 'scheduling:session_grid' competition.slug s.number %}">
+          <span><strong>{{ s.name }}</strong> · {{ s.date|date:"D M j" }} · {{ s.start_time|time:"g:i A" }}</span>
+          <span class="text-muted">{{ s.n_done }}/{{ s.n_matches }} played</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-12 col-md-5">
+    <div class="card text-center"><div class="card-body">
+      <h2 class="h6">Follow along</h2>
+      <img src="{% url 'scoring:public_qr' competition.slug %}" alt="QR code linking to this page" class="img-fluid mx-auto d-block" style="max-width: 240px;">
+      <p class="small text-break mt-2 mb-1"><a href="{{ share_url }}">{{ share_url }}</a></p>
+      <a class="small" href="{% url 'scoring:public_qr' competition.slug %}?download=1">Download QR for the venue</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

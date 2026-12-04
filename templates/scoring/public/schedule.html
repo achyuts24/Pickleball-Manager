@@ -1,0 +1,19 @@
+{% extends "scoring/public/_base.html" %}
+{% block page_title %}Schedule{% endblock %}
+{% block public_content %}
+{% for session, matches in by_session.items %}
+  <h2 class="h6 mt-3">{{ session.name }} · {{ session.date|date:"D M j" }}
+    <a class="small fw-normal" href="{% url 'scheduling:session_grid' competition.slug session.number %}">court grid</a></h2>
+  <div class="list-group mb-2">
+    {% for m in matches %}
+      <div class="list-group-item small d-flex justify-content-between flex-wrap gap-1">
+        <span><span class="text-muted">{{ m.round.start_time|time:"g:i A" }} · {{ m.court.name }}</span> · {{ m }}</span>
+        <span>{% if m.score_a is not None %}<strong>{{ m.score_a }}–{{ m.score_b }}</strong>{% elif m.status == 'FORFEIT' %}<strong>FF</strong>{% endif %}
+          {% if m.status != 'SCHEDULED' %}<span class="badge text-bg-{% if m.status == 'CONFIRMED' %}success{% elif m.status == 'DISPUTED' %}danger{% elif m.status == 'SUBMITTED' %}warning{% else %}dark{% endif %}">{{ m.get_status_display }}</span>{% endif %}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% empty %}
+  <p class="text-muted">The schedule hasn't been published yet.</p>
+{% endfor %}
+{% endblock %}

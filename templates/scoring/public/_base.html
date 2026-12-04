@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{# Public spectator layout: read-only, no forms. Children fill `public_content`. #}
+{% block title %}{% block page_title %}{% endblock %} · {{ competition.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+  <h1 class="h4 mb-0">{{ competition.name }}</h1>
+  <span class="badge text-bg-{% if competition.status == 'IN_PROGRESS' %}success{% elif competition.status == 'COMPLETED' %}dark{% else %}secondary{% endif %}">{{ competition.get_status_display }}</span>
+</div>
+<p class="text-muted small mb-2">{{ competition.get_format_display }} · {{ competition.division }} · {{ competition.event_type }} · 📍 {{ competition.venue_name }}</p>
+<ul class="nav nav-tabs flex-nowrap overflow-auto small mb-3">
+  {% url 'scoring:public_overview' competition.slug as u_over %}
+  {% url 'scoring:public_schedule' competition.slug as u_sched %}
+  {% url 'scoring:public_scores' competition.slug as u_scores %}
+  {% url 'scoring:public_standings' competition.slug as u_stand %}
+  {% url 'scoring:public_results' competition.slug as u_res %}
+  <li class="nav-item"><a class="nav-link text-nowrap {% if request.path == u_over %}active{% endif %}" href="{{ u_over }}">Overview</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap {% if request.path == u_sched %}active{% endif %}" href="{{ u_sched }}">Schedule</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap {% if request.path == u_scores %}active{% endif %}" href="{{ u_scores }}">Live scores</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap {% if request.path == u_stand %}active{% endif %}" href="{{ u_stand }}">Standings</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap {% if request.path == u_res %}active{% endif %}" href="{{ u_res }}">Results</a></li>
+</ul>
+{% block public_content %}{% endblock %}
+{% endblock %}

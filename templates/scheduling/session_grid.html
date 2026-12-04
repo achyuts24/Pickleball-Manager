@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ current.name }} · {{ competition.name }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">{{ competition.name }}</h1>
+<p class="text-muted mb-2">{{ current.name }} · {{ current.date|date:"l, M j" }} · 📍 {{ competition.venue_name }}</p>
+<ul class="nav nav-pills flex-nowrap overflow-auto small mb-3">
+  {% for s in sessions %}
+    <li class="nav-item"><a class="nav-link text-nowrap {% if s.pk == current.pk %}active bg-success{% endif %}"
+       href="{% url 'scheduling:session_grid' competition.slug s.number %}">{{ s.name }}</a></li>
+  {% endfor %}
+</ul>
+{% include "scheduling/_grid.html" with grid=grid %}
+{% endblock %}

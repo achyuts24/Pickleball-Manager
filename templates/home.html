@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="py-3">
+  {% if user.is_authenticated %}
+    <h1 class="h4">Hi {{ user.first_name }}!</h1>
+    {% for reg in my_registrations %}
+      {% if reg.is_pending_invitation %}
+        <div class="alert alert-warning">
+          <strong>{{ reg.invited_by }}</strong> invited you to partner in
+          <a href="{{ reg.competition.get_absolute_url }}">{{ reg.competition }}</a>. Open it to accept or decline.
+        </div>
+      {% endif %}
+    {% endfor %}
+    <h2 class="h5 mt-3">My competitions</h2>
+    {% if my_registrations %}
+      <div class="list-group mb-3">
+        {% for reg in my_registrations %}
+          <a class="list-group-item list-group-item-action" href="{{ reg.competition.get_absolute_url }}">
+            <div class="d-flex justify-content-between flex-wrap">
+              <strong>{{ reg.competition }}</strong>
+              <span class="badge text-bg-secondary align-self-center">{{ reg.get_status_display }}</span>
+            </div>
+            <small class="text-muted">
+              {{ reg.competition.division }} · {{ reg.competition.event_type }}
+              {% if reg.competition.start_date %}· starts {{ reg.competition.start_date|date:"M j" }}{% endif %}
+              {% if reg.team %}· team {{ reg.team }}{% elif reg.partner %}· with {{ reg.partner }}{% endif %}
+            </small>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">You haven't registered for anything yet.</p>
+    {% endif %}
+    <a class="btn btn-success me-2 mb-2" href="{% url 'leagues:list' %}">Browse competitions</a>
+    {% if user_is_organizer %}<a class="btn btn-outline-success mb-2" href="{% url 'leagues:dashboard' %}">Organizer dashboard</a>{% endif %}
+  {% else %}
+    <h1 class="h3">Pickleball League &amp; Tournament Manager</h1>
+    <p class="lead">Create leagues and tournaments, see where you play, and track scores and standings.</p>
+    <a class="btn btn-success me-2" href="{% url 'accounts:signup' %}">Sign up</a>
+    <a class="btn btn-outline-success" href="{% url 'login' %}">Log in</a>
+  {% endif %}
+</div>
+{% endblock %}

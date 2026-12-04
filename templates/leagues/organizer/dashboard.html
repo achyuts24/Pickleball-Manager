@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Organizer · Pickleball Manager{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 mb-0">My competitions</h1>
+  <a class="btn btn-success" href="{% url 'leagues:wizard_basics' %}">+ Create competition</a>
+</div>
+{% if competitions %}
+  <div class="list-group">
+    {% for c in competitions %}
+      <a class="list-group-item list-group-item-action" href="{% url 'leagues:manage' c.pk %}">
+        <div class="d-flex justify-content-between flex-wrap gap-1">
+          <strong>{{ c.name }}</strong>
+          <span class="badge text-bg-{% if c.status == 'DRAFT' %}secondary{% elif c.status == 'REG_OPEN' %}primary{% elif c.status == 'COMPLETED' %}dark{% else %}success{% endif %} align-self-center">{{ c.get_status_display }}</span>
+        </div>
+        <small class="text-muted">
+          {{ c.get_format_display }} · {{ c.division }} · {{ c.event_type }}
+          {% if c.start_date %}· {{ c.start_date|date:"M j" }}–{{ c.end_date|date:"M j, Y" }}{% endif %}
+          · {{ c.n_teams }} team{{ c.n_teams|pluralize }}
+          {% if c.n_pending %}· <span class="text-warning-emphasis fw-semibold">{{ c.n_pending }} pending</span>{% endif %}
+        </small>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">You aren't an admin of any competitions yet.</p>
+{% endif %}
+{% endblock %}

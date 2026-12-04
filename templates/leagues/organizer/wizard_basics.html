@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Competition basics · Pickleball Manager{% endblock %}
+{% block content %}
+{% include "leagues/organizer/_wizard_nav.html" %}
+
+{% if ai_enabled and not competition %}
+  <div class="card border-primary mb-3"><div class="card-body">
+    <h2 class="h6 mb-1">✨ Ask AI to fill this in</h2>
+    <p class="small text-muted mb-2">Describe the competition in plain words. The AI only pre-fills the form. You review every step and nothing is saved until you click Save.</p>
+    <form method="post" action="{% url 'ai_assistant:draft' %}">
+      {% csrf_token %}
+      <textarea class="form-control mb-2" name="description" rows="3" maxlength="2000" required
+                placeholder="e.g. 4 week intermediate mixed doubles league, 4 teams, 16 games total, 5 games week 1, play everyone at least twice, standings by total points">{{ ai_draft.description|default:"" }}</textarea>
+      <button class="btn btn-primary" type="submit">Fill in with AI</button>
+    </form>
+  </div></div>
+{% endif %}
+
+{% if ai_draft %}
+  <div class="alert alert-info small">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <strong>AI suggestions applied below. Please review them.</strong>
+      <form method="post" action="{% url 'ai_assistant:clear_draft' %}">{% csrf_token %}
+        <button class="btn btn-sm btn-link p-0" type="submit">Clear suggestions</button></form>
+    </div>
+    {% if ai_draft.notes %}<ul class="mb-0 mt-1">{% for n in ai_draft.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+    {% if ai_draft.dates or ai_draft.courts or ai_draft.session_games %}<div class="mt-1 text-muted">Dates, courts and per-session games will be suggested on the next steps.</div>{% endif %}
+  </div>
+{% endif %}
+
+<div class="card"><div class="card-body">
+  <form method="post">{% csrf_token %}
+    {% include "_form_fields.html" with form=form %}
+    <button class="btn btn-success" type="submit">Save &amp; continue</button>
+  </form>
+</div></div>
+{% endblock %}

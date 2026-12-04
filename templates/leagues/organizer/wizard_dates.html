@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Dates & games · Pickleball Manager{% endblock %}
+{% block content %}
+{% include "leagues/organizer/_wizard_nav.html" %}
+<div class="alert alert-light border small">
+  With <strong>{{ competition.capacity }}</strong> teams,
+  a single round robin is <strong>{{ full_rr }}</strong> games and a double is <strong>{% widthratio full_rr 1 2 %}</strong>.
+  Choose “Custom total games” for any other number (e.g. 16).
+</div>
+{% if ai_draft %}<div class="alert alert-info small py-2">Dates and games below were suggested by the AI. Please review them, then Save &amp; continue.</div>{% endif %}
+<div class="card"><div class="card-body">
+  <form method="post">{% csrf_token %}
+    {% include "_form_fields.html" with form=form %}
+    <button class="btn btn-success" type="submit">Save &amp; continue</button>
+  </form>
+</div></div>
+{% endblock %}

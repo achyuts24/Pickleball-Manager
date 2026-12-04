@@ -1,0 +1,7 @@
+{% extends "registration/_card.html" %}
+{% block card_title %}Logged out{% endblock %}
+{% block card_heading %}Logged out{% endblock %}
+{% block card_body %}
+<p>You have been logged out.</p>
+<a class="btn btn-success" href="{% url 'login' %}">Log in again</a>
+{% endblock %}

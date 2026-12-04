@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load form_tags %}
+{% block title %}{{ competition.name }} · Organizer{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ competition.name }}</h1>
+    <div class="text-muted small">{{ competition.get_format_display }} · {{ competition.division }} · {{ competition.event_type }} · {{ competition.venue_name }}</div>
+  </div>
+  <span class="badge fs-6 text-bg-{% if competition.status == 'DRAFT' %}secondary{% elif competition.status == 'REG_OPEN' %}primary{% elif competition.status == 'COMPLETED' %}dark{% else %}success{% endif %}">{{ competition.get_status_display }}</span>
+</div>
+
+{% if setup_problems %}
+  <div class="alert alert-warning">
+    <strong>Setup isn't finished:</strong>
+    <ul class="mb-0">{% for p in setup_problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {% for value, label in transitions %}
+    <form method="post" action="{% url 'leagues:change_status' competition.pk %}">{% csrf_token %}
+      <input type="hidden" name="status" value="{{ value }}">
+      <button class="btn {% if value == 'DRAFT' %}btn-outline-secondary{% else %}btn-success{% endif %}" type="submit">
+        {% if value == 'REG_OPEN' %}Open registration{% elif value == 'DRAFT' %}Close registration (back to draft){% elif value == 'COMPLETED' %}Mark completed{% else %}{{ label }}{% endif %}
+      </button>
+    </form>
+  {% endfor %}
+  <a class="btn btn-outline-success" href="{% url 'leagues:registrations' competition.pk %}">
+    Registrations &amp; teams
+    {% if reg_counts.PENDING %}<span class="badge text-bg-warning">{{ reg_counts.PENDING }}</span>{% endif %}
+  </a>
+  <a class="btn btn-outline-success" href="{% url 'scheduling:schedule' competition.pk %}">Schedule</a>
+  <a class="btn btn-outline-success" href="{% url 'scoring:scores' competition.pk %}">Scores</a>
+  {% if competition.status != 'DRAFT' %}<a class="btn btn-outline-secondary" href="{% url 'scoring:public_overview' competition.slug %}">Public page &amp; QR</a>{% endif %}
+  {% if competition.status != 'DRAFT' %}<a class="btn btn-outline-secondary" href="{{ competition.get_absolute_url }}">Player view</a>{% endif %}
+  <form method="post" action="{% url 'leagues:duplicate' competition.pk %}">{% csrf_token %}
+    <button class="btn btn-outline-secondary" type="submit">Duplicate</button>
+  </form>
+</div>
+
+{% if ai_enabled %}
+  <div class="card border-primary mb-3"><div class="card-body">
+    <h2 class="h6 mb-1">✨ Ask about this competition</h2>
+    <p class="small text-muted mb-2">Read-only. Answers come from the current schedule, scores and standings.</p>
+    <form method="post" action="{% url 'ai_assistant:ask' competition.pk %}" class="d-flex gap-2">
+      {% csrf_token %}
+      <input class="form-control" name="question" maxlength="500" required
+             placeholder="e.g. Who has the most wins in week 2? Which team hasn't played Team B yet?" aria-label="Question">
+      <button class="btn btn-primary text-nowrap" type="submit">Ask</button>
+    </form>
+  </div></div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between"><h2 class="h6">Settings</h2>
+        <a class="small" href="{% url 'leagues:wizard_basics_edit' competition.pk %}">Edit</a></div>
+      <dl class="row small mb-0">
+        <dt class="col-6">Capacity</dt><dd class="col-6">{{ teams_formed }} / {{ competition.capacity }} teams</dd>
+        <dt class="col-6">Dates</dt><dd class="col-6">{% if competition.start_date %}{{ competition.start_date|date:"M j" }} – {{ competition.end_date|date:"M j, Y" }}{% else %}—{% endif %}</dd>
+        <dt class="col-6">Registration</dt><dd class="col-6">{{ competition.registration_opens|date:"M j"|default:"any time" }} – {{ competition.registration_closes|date:"M j"|default:"start" }}</dd>
+        <dt class="col-6">Games</dt><dd class="col-6">{{ competition.get_rr_mode_display }} ({{ total_games }} total)</dd>
+        <dt class="col-6">Game rules</dt><dd class="col-6">To {{ competition.points_to_win }}{% if competition.win_by_two %}, win by 2{% endif %} · {{ competition.game_length_minutes }} min slots</dd>
+        <dt class="col-6">Standings</dt><dd class="col-6">{{ competition.get_standings_method_display }}</dd>
+      </dl>
+    </div></div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Admins</h2>
+      <ul class="list-unstyled small">
+        {% for a in admins %}
+          <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+            <span>{{ a }} <span class="text-muted">{{ a.email }}</span></span>
+            <form method="post" action="{% url 'leagues:remove_admin' competition.pk a.pk %}">{% csrf_token %}
+              <button class="btn btn-sm btn-link text-danger p-0" type="submit">Remove</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{% url 'leagues:add_admin' competition.pk %}" class="d-flex gap-2">{% csrf_token %}
+        {{ add_admin_form.user|bs }}
+        <button class="btn btn-outline-success text-nowrap" type="submit">Add co-admin</button>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <div class="d-flex justify-content-between"><h2 class="h6">Sessions ({{ planned_games }} / {{ total_games }} games planned)</h2>
+        {% if competition.is_editable_setup %}<span class="small">
+          <a href="{% url 'leagues:wizard_dates' competition.pk %}">Dates</a> ·
+          <a href="{% url 'leagues:wizard_courts' competition.pk %}">Courts</a> ·
+          <a href="{% url 'leagues:wizard_sessions' competition.pk %}">Sessions</a></span>{% endif %}</div>
+      <div class="table-responsive">
+        <table class="table table-sm small mb-0">
+          <thead><tr><th>Session</th><th>Date</th><th>Time</th><th>Games</th><th>Courts</th></tr></thead>
+          <tbody>
+          {% for s in sessions %}
+            <tr><td>{{ s.name }}</td><td>{{ s.date|date:"D M j" }}</td>
+              <td>{{ s.start_time|time:"g:i A" }}{% if s.end_time %}–{{ s.end_time|time:"g:i A" }}{% endif %}</td>
+              <td>{{ s.planned_games }}</td>
+              <td>{% for c in s.courts.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-danger">none</span>{% endfor %}</td></tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-muted">No sessions yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

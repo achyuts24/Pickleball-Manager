@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{# Shared layout for auth pages. Children override `card_title` and `card_body`. #}
+{% block title %}{% block card_title %}{% endblock %} · Pickleball Manager{% endblock %}
+{% block content %}
+<div class="card auth-card"><div class="card-body">
+  <h1 class="h4 mb-3">{% block card_heading %}{% endblock %}</h1>
+  {% block card_body %}{% endblock %}
+</div></div>
+{% endblock %}

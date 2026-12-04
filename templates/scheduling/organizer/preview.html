@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Schedule preview · {{ competition.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 mb-0">Schedule preview · {{ competition.name }}</h1>
+  <a href="{% url 'scheduling:schedule' competition.pk %}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+
+<div class="alert alert-info small">Nothing has been saved yet. Review it, then <strong>Confirm</strong> to save or <strong>Discard</strong>.</div>
+
+{% if plan.warnings %}
+  <div class="alert alert-warning">
+    <strong>Warnings</strong>
+    <ul class="mb-0">{% for w in plan.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-5">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Games per team</h2>
+      <table class="table table-sm small mb-0">
+        {% for name, n in plan.games_per_team %}<tr><td>{{ name }}</td><td class="text-end fw-semibold">{{ n }}</td></tr>{% endfor %}
+      </table>
+    </div></div>
+  </div>
+  <div class="col-12 col-md-7">
+    <div class="card"><div class="card-body small">
+      <h2 class="h6">Summary</h2>
+      <p class="mb-1">{{ plan.matches|length }} games in total.</p>
+      <ul class="mb-0">{% for g in grids %}<li>{{ g.session.name }}: {{ g.count }} game{{ g.count|pluralize }}</li>{% endfor %}</ul>
+    </div></div>
+  </div>
+</div>
+
+{% for grid in grids %}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h6">{{ grid.session.name }} · {{ grid.session.date|date:"D M j" }}{% if grid.session.end_time %} · window {{ grid.session.start_time|time:"g:i A" }}–{{ grid.session.end_time|time:"g:i A" }}{% endif %}</h2>
+    {% include "scheduling/_grid.html" %}
+  </div></div>
+{% endfor %}
+
+<div class="d-flex gap-2 sticky-bottom bg-body py-2">
+  <form method="post" action="{% url 'scheduling:confirm' competition.pk %}">{% csrf_token %}
+    <button class="btn btn-success" type="submit">Confirm &amp; save</button>
+  </form>
+  <form method="post" action="{% url 'scheduling:discard' competition.pk %}">{% csrf_token %}
+    <button class="btn btn-outline-secondary" type="submit">Discard</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "scoring/public/_base.html" %}
+{% block page_title %}Live scores{% endblock %}
+{% block public_content %}
+<div hx-get="{% url 'scoring:public_scores' competition.slug %}" hx-trigger="every 30s" hx-swap="innerHTML">
+  {% include "scoring/public/_scores_list.html" %}
+</div>
+{% endblock %}

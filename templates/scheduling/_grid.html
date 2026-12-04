@@ -1,0 +1,33 @@
+{# Court × time grid. Expects `grid` = {session, courts, rows: [(time, [cell|None, ...]), ...]} #}
+<div class="table-responsive">
+  <table class="table table-bordered table-sm align-middle small court-grid mb-0">
+    <thead class="table-light">
+      <tr>
+        <th scope="col" class="text-nowrap">Time</th>
+        {% for c in grid.courts %}<th scope="col" class="text-center text-nowrap">{{ c.name }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for t, cells in grid.rows %}
+        <tr>
+          <th scope="row" class="text-nowrap">{{ t|time:"g:i A" }}</th>
+          {% for cell in cells %}
+            <td class="{% if cell and cell.mine %}table-warning{% elif cell and cell.played %}table-success{% elif cell and cell.status == 'New' %}table-info{% endif %}">
+              {% if cell %}
+                {% if cell.mine %}<span class="badge text-bg-warning mb-1">You</span>{% endif %}
+                <div class="fw-semibold">{{ cell.a }}</div>
+                <div class="text-muted">vs</div>
+                <div class="fw-semibold">{{ cell.b }}</div>
+                {% if cell.score %}<div class="badge text-bg-success mt-1">{{ cell.score }}</div>
+                {% elif cell.played %}<div class="badge text-bg-secondary mt-1">{{ cell.status }}</div>{% endif %}
+                {% if cell.edit_url %}<a class="d-block mt-1" href="{{ cell.edit_url }}">Edit</a>{% endif %}
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ grid.courts|length|add:1 }}" class="text-muted">No matches in this session.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

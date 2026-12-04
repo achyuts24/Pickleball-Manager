@@ -1,0 +1,20 @@
+{% extends "scoring/public/_base.html" %}
+{% block page_title %}Standings{% endblock %}
+{% block public_content %}
+{# Session filter as links (spectator pages have no forms). #}
+<ul class="nav nav-pills flex-nowrap overflow-auto small mb-3">
+  <li class="nav-item"><a class="nav-link text-nowrap {% if not selected %}active bg-success{% endif %}" href="{% url 'scoring:public_standings' competition.slug %}">Cumulative</a></li>
+  {% for s in sessions %}
+    <li class="nav-item"><a class="nav-link text-nowrap {% if selected and selected.pk == s.pk %}active bg-success{% endif %}" href="{% url 'scoring:public_standings' competition.slug %}?session={{ s.number }}">{{ s.name }}</a></li>
+  {% endfor %}
+</ul>
+<div id="standings"
+     hx-get="{% url 'scoring:public_standings' competition.slug %}{% if selected %}?session={{ selected.number }}{% endif %}"
+     hx-trigger="every 30s" hx-swap="innerHTML">
+  {% include "scoring/public/_standings_table.html" %}
+</div>
+<p class="small text-muted mt-2">
+  Ranked by {{ competition.get_standings_method_display|lower }}, then head-to-head, point differential, points scored.
+  Only confirmed results count.
+</p>
+{% endblock %}

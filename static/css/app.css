@@ -1,0 +1,5 @@
+/* Mobile-first tweaks on top of Bootstrap 5 */
+body { background: #f6f8f6; }
+.auth-card { max-width: 440px; margin: 0 auto; }
+.form-control, .form-select, .btn { min-height: 44px; } /* finger-sized targets courtside */
+.navbar .btn-link.nav-link { text-decoration: none; }

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Schedule · {{ competition.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 mb-0">Schedule · {{ competition.name }}</h1>
+  <a href="{% url 'leagues:manage' competition.pk %}" class="btn btn-sm btn-outline-secondary">Back to overview</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if has_schedule %}
+    {% if can_regenerate %}
+      <form method="post" action="{% url 'scheduling:generate' competition.pk %}">{% csrf_token %}
+        <button class="btn btn-outline-success" type="submit">Regenerate schedule</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <form method="post" action="{% url 'scheduling:generate' competition.pk %}">{% csrf_token %}
+      <button class="btn btn-success" type="submit">Generate schedule</button>
+    </form>
+  {% endif %}
+  {% if has_preview %}<a class="btn btn-outline-primary" href="{% url 'scheduling:preview' competition.pk %}">Open pending preview</a>{% endif %}
+</div>
+
+{% if has_schedule %}
+  <p class="text-muted small">{{ n_matches }} match{{ n_matches|pluralize:"es" }}. Click <em>Edit</em> on any match to change its court, time or teams. You can regenerate the whole schedule until the first score is entered; after that, edit matches one at a time.</p>
+  {% for grid in grids %}
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between flex-wrap">
+        <h2 class="h6">{{ grid.session.name }} · {{ grid.session.date|date:"D M j" }}</h2>
+        <a class="small" href="{% url 'scheduling:session_grid' competition.slug grid.session.number %}">Public view</a>
+      </div>
+      {% include "scheduling/_grid.html" %}
+    </div></div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-light border">
+    No schedule yet. <strong>Generate schedule</strong> builds a preview from the confirmed teams/players,
+    sessions and courts. Nothing is saved until you confirm it.
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Competitions · Pickleball Manager{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Competitions</h1>
+<div class="list-group">
+  {% for c in competitions %}
+    <a class="list-group-item list-group-item-action" href="{{ c.get_absolute_url }}">
+      <div class="d-flex justify-content-between flex-wrap gap-1">
+        <strong>{{ c.name }}</strong>
+        <span>
+          {% if c.pk in mine %}<span class="badge text-bg-success">Registered</span>{% endif %}
+          <span class="badge text-bg-{% if c.status == 'REG_OPEN' %}primary{% else %}secondary{% endif %}">{{ c.get_status_display }}</span>
+        </span>
+      </div>
+      <small class="text-muted">
+        {{ c.get_format_display }} · {{ c.division }} · {{ c.event_type }} · {{ c.venue_name }}
+        {% if c.start_date %}· {{ c.start_date|date:"M j" }}{% if c.end_date != c.start_date %}–{{ c.end_date|date:"M j" }}{% endif %}{% endif %}
+      </small>
+    </a>
+  {% empty %}
+    <p class="text-muted">No competitions are published yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

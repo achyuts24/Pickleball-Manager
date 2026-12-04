@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My schedule · Pickleball Manager{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">My schedule</h1>
+{% if actions %}
+  <h2 class="h6">Needs your action</h2>
+  <div class="list-group mb-3">
+    {% for a in actions %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center flex-wrap gap-1"
+         href="{% url 'scoring:match_detail' a.match.pk %}">
+        <span class="small">{{ a.match.label_a }} vs {{ a.match.label_b }}<br>
+          <span class="text-muted">{{ a.match.round.session.date|date:"D M j" }} {{ a.match.round.start_time|time:"g:i A" }} · {{ a.match.court.name }}{% if a.match.score_a is not None %} · reported {{ a.match.score_a }}–{{ a.match.score_b }}{% endif %}</span></span>
+        <span class="badge text-bg-{{ a.style }}">{{ a.label }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+{% if upcoming %}
+  {% with next=upcoming.0 %}
+    <div class="card border-success mb-3"><div class="card-body">
+      <div class="text-uppercase small text-success fw-semibold">Next game</div>
+      <div class="display-6 fw-semibold" data-countdown="{{ next.starts_at|date:'c' }}">…</div>
+      <div class="fs-5 mt-1">📍 <strong>{{ next.court.name }}</strong> · {{ next.starts_at|date:"D M j" }}, {{ next.starts_at|time:"g:i A" }}</div>
+      <div class="text-muted">{{ next.competition.name }} · {{ next.session.name }} · {{ next.competition.venue_name }}</div>
+    </div></div>
+  {% endwith %}
+  <div class="list-group">
+    {% for u in upcoming %}
+      <div class="list-group-item">
+        <div class="d-flex justify-content-between flex-wrap gap-1">
+          <strong>{{ u.starts_at|date:"D M j" }} · {{ u.starts_at|time:"g:i A" }}</strong>
+          <span class="badge text-bg-success fs-6">{{ u.court.name }}</span>
+        </div>
+        <div class="small">
+          {% if u.partners %}With <strong>{% for p in u.partners %}{{ p }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong> · {% endif %}
+          vs <strong>{% if u.opponent_team %}{{ u.opponent_team }} ({% endif %}{% for p in u.opponents %}{{ p }}{% if not forloop.last %} &amp; {% endif %}{% endfor %}{% if u.opponent_team %}){% endif %}</strong>
+        </div>
+        <div class="small text-muted">
+          <a href="{% url 'scoring:match_detail' u.match.pk %}">Match page</a> ·
+          {{ u.competition.name }} ·
+          <a href="{% url 'scheduling:session_grid' u.competition.slug u.session.number %}">{{ u.session.name }} court grid</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No upcoming matches. Once an organizer publishes a schedule, your games show up here.</p>
+{% endif %}
+
+<script>
+  (function () {
+    const el = document.querySelector("[data-countdown]");
+    if (!el) return;
+    const target = new Date(el.dataset.countdown).getTime();
+    function tick() {
+      let s = Math.floor((target - Date.now()) / 1000);
+      if (s <= 0) { el.textContent = "Now!"; return; }
+      const d = Math.floor(s / 86400); s %= 86400;
+      const h = Math.floor(s / 3600); s %= 3600;
+      const m = Math.floor(s / 60); s %= 60;
+      el.textContent = (d ? d + "d " : "") + (d || h ? h + "h " : "") + m + "m " + (d ? "" : s + "s");
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+{% endblock %}

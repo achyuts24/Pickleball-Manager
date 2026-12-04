@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Courts · Pickleball Manager{% endblock %}
+{% block content %}
+{% include "leagues/organizer/_wizard_nav.html" %}
+<div class="card"><div class="card-body">
+  <p class="text-muted small">Courts at {{ competition.venue_name }}. New courts are made available in every session; you can narrow that per session in the next step.</p>
+  <form method="post">{% csrf_token %}
+    {% include "_form_fields.html" with form=form %}
+    <button class="btn btn-success" type="submit">Save &amp; continue</button>
+  </form>
+</div></div>
+{% endblock %}

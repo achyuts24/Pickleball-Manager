@@ -1,0 +1,88 @@
+{% load form_tags %}
+{# Score panel on the match page. Each form posts normally and the page reloads with a message. #}
+
+{# --- Current result --- #}
+<div class="card mb-3"><div class="card-body text-center">
+  <div class="row align-items-center g-2">
+    <div class="col-5 fw-semibold {% if my_side == 'A' %}text-success{% endif %}">{{ match.label_a }}</div>
+    <div class="col-2 text-muted">vs</div>
+    <div class="col-5 fw-semibold {% if my_side == 'B' %}text-success{% endif %}">{{ match.label_b }}</div>
+  </div>
+  {% if match.score_a is not None %}
+    <div class="display-5 fw-bold my-2">{{ match.score_a }} – {{ match.score_b }}</div>
+  {% elif match.status == 'FORFEIT' %}
+    <div class="fs-4 fw-bold my-2">Forfeit · {% if match.forfeit_winner == 'A' %}{{ match.label_a }}{% else %}{{ match.label_b }}{% endif %} wins</div>
+  {% endif %}
+  <span class="badge fs-6 text-bg-{% if match.status == 'CONFIRMED' %}success{% elif match.status == 'SUBMITTED' %}warning{% elif match.status == 'DISPUTED' %}danger{% elif match.status == 'FORFEIT' %}dark{% else %}secondary{% endif %}">{{ match.get_status_display }}</span>
+  {% if match.status == 'SUBMITTED' and match.submitted_by %}
+    <div class="small text-muted mt-1">Submitted by {{ match.submitted_by }} · {{ match.submitted_at|timesince }} ago</div>
+  {% endif %}
+</div></div>
+
+{# --- Player: enter or correct the score --- #}
+{% if can_submit %}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h6">{% if match.status == 'SUBMITTED' %}Correct your team's score{% else %}Enter the final score{% endif %}</h2>
+    <p class="small text-muted mb-2">Game to {{ competition.points_to_win }}{% if competition.win_by_two %}, win by 2{% endif %}.</p>
+    <form method="post" action="{% url 'scoring:submit' match.pk %}">{% csrf_token %}
+      <div class="row g-2 align-items-end">
+        <div class="col-5"><label class="form-label small" for="{{ score_form.score_a.id_for_label }}">{{ score_form.score_a.label }}</label>{{ score_form.score_a }}</div>
+        <div class="col-2 text-center pb-2">–</div>
+        <div class="col-5"><label class="form-label small" for="{{ score_form.score_b.id_for_label }}">{{ score_form.score_b.label }}</label>{{ score_form.score_b }}</div>
+      </div>
+      <button class="btn btn-success w-100 mt-3" type="submit">Submit score</button>
+    </form>
+  </div></div>
+{% endif %}
+
+{# --- Player on the other team: confirm or dispute --- #}
+{% if can_respond %}
+  <div class="card mb-3 border-warning"><div class="card-body">
+    <h2 class="h6">The other team reported {{ match.score_a }}–{{ match.score_b }}. Is that right?</h2>
+    <form method="post" action="{% url 'scoring:respond' match.pk %}" class="mb-2">{% csrf_token %}
+      <input type="hidden" name="action" value="confirm">
+      <button class="btn btn-success w-100" type="submit">Yes, confirm</button>
+    </form>
+    <form method="post" action="{% url 'scoring:respond' match.pk %}">{% csrf_token %}
+      <input type="hidden" name="action" value="dispute">
+      <div class="input-group">
+        {{ dispute_form.note|bs }}
+        <button class="btn btn-outline-danger" type="submit">Dispute</button>
+      </div>
+    </form>
+  </div></div>
+{% endif %}
+
+{# --- Organizer --- #}
+{% if is_admin %}
+  <div class="card mb-3 border-primary"><div class="card-body">
+    <h2 class="h6">Organizer: {% if match.status == 'DISPUTED' %}resolve dispute{% else %}enter / override result{% endif %}</h2>
+    <form method="post" action="{% url 'scoring:override' match.pk %}">{% csrf_token %}
+      {% include "_form_fields.html" with form=organizer_form %}
+      <button class="btn btn-primary w-100" type="submit">Save result</button>
+    </form>
+    {% if match.is_played %}
+      <form method="post" action="{% url 'scoring:reopen' match.pk %}" class="mt-2"
+            onsubmit="return confirm('Clear this score and set the match back to Scheduled?');">{% csrf_token %}
+        <button class="btn btn-outline-secondary w-100" type="submit">Clear score (reopen)</button>
+      </form>
+    {% endif %}
+  </div></div>
+{% endif %}
+
+{# --- History (players in the match and admins) --- #}
+{% if logs %}
+  <div class="card"><div class="card-body">
+    <h2 class="h6">History</h2>
+    <ul class="list-unstyled small mb-0">
+      {% for log in logs %}
+        <li class="border-bottom py-1">
+          <strong>{{ log.get_action_display }}</strong> · {{ log.old_display }} → {{ log.new_display }}
+          <span class="text-muted">({{ log.get_old_status_display }} → {{ log.get_new_status_display }})</span><br>
+          <span class="text-muted">{{ log.changed_by|default:"System" }} · {{ log.changed_at|date:"M j, g:i A" }}</span>
+          {% if log.note %}<br><em>“{{ log.note }}”</em>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div></div>
+{% endif %}

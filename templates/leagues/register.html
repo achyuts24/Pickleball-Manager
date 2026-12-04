@@ -1,0 +1,10 @@
+{% extends "registration/_card.html" %}
+{% block card_title %}Register{% endblock %}
+{% block card_heading %}Register for {{ competition.name }}{% endblock %}
+{% block card_body %}
+<p class="small text-muted">{{ competition.division }} · {{ competition.event_type }}</p>
+<form method="post">{% csrf_token %}
+  {% include "_form_fields.html" with form=form %}
+  <button class="btn btn-success w-100" type="submit">Register</button>
+</form>
+{% endblock %}

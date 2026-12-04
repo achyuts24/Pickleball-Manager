@@ -1,0 +1,18 @@
+{% extends "registration/_card.html" %}
+{% block card_title %}Edit match{% endblock %}
+{% block card_heading %}Edit match{% endblock %}
+{% block card_body %}
+<p class="small text-muted mb-3">{{ match }} · {{ match.round.session.name }} {{ match.round.start_time|time:"g:i A" }} · {{ match.court }}
+  {% if match.is_played %}<span class="badge text-bg-success">{{ match.get_status_display }}</span>{% endif %}</p>
+<form method="post">{% csrf_token %}
+  {% include "_form_fields.html" with form=form %}
+  <button class="btn btn-success w-100" type="submit">Save</button>
+</form>
+{% if not match.is_played %}
+  <form method="post" action="{% url 'scheduling:match_delete' competition.pk match.pk %}" class="mt-2"
+        onsubmit="return confirm('Delete this match?');">{% csrf_token %}
+    <button class="btn btn-outline-danger w-100" type="submit">Delete match</button>
+  </form>
+{% endif %}
+<a class="d-block mt-3" href="{% url 'scheduling:schedule' competition.pk %}">Cancel</a>
+{% endblock %}

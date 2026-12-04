@@ -1,0 +1,35 @@
+<div class="table-responsive">
+  <table class="table table-sm table-striped align-middle standings">
+    <thead class="table-light">
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">Team</th>
+        <th scope="col" class="text-end" title="Games played">GP</th>
+        <th scope="col" class="text-end">W</th>
+        <th scope="col" class="text-end">L</th>
+        <th scope="col" class="text-end">Win %</th>
+        <th scope="col" class="text-end" title="Points for">PF</th>
+        <th scope="col" class="text-end" title="Points against">PA</th>
+        <th scope="col" class="text-end" title="Point differential">+/-</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="fw-semibold">{{ r.rank }}</td>
+          <td class="text-nowrap">{{ r.name }}</td>
+          <td class="text-end">{{ r.gp }}</td>
+          <td class="text-end">{{ r.w }}</td>
+          <td class="text-end">{{ r.l }}</td>
+          <td class="text-end">{{ r.win_pct_display }}</td>
+          <td class="text-end">{{ r.pf }}</td>
+          <td class="text-end">{{ r.pa }}</td>
+          <td class="text-end {% if r.diff > 0 %}text-success{% elif r.diff < 0 %}text-danger{% endif %}">{% if r.diff > 0 %}+{% endif %}{{ r.diff }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="text-muted">No teams yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="small text-muted mb-0">Updated {{ updated|time:"g:i:s A" }} · refreshes every 30 s</p>

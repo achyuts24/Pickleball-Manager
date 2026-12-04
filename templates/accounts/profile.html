@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My profile · Pickleball Manager{% endblock %}
+{% block content %}
+<div class="card auth-card"><div class="card-body">
+  <h1 class="h4 mb-3">My profile</h1>
+  <p class="mb-1"><strong>Email:</strong> {{ user.email }}</p>
+  <p class="mb-3"><strong>Skill level:</strong> {{ user.get_skill_level_display }}
+    <span class="form-text d-block">Only an organizer can change your skill level.</span></p>
+  <form method="post">{% csrf_token %}
+    {% include "_form_fields.html" with form=form %}
+    <button class="btn btn-success w-100" type="submit">Save</button>
+  </form>
+  <a class="d-block mt-3" href="{% url 'password_change' %}">Change password</a>
+</div></div>
+{% endblock %}
