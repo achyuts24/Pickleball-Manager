@@ -15,14 +15,7 @@ Built with Python 3.12, Django 5.2 and Bootstrap 5.
 You need **Python 3.12 or newer**. Check with `python3 --version` (Windows: `python --version`).
 If it's older, install the latest Python from <https://www.python.org/downloads/>.
 
-**1. Get the code.** Either unzip the project, or clone it:
-
-```bash
-git clone <repository-url> pickleball
-cd pickleball
-```
-
-**2. Open a terminal in the project folder** (the one containing `manage.py`) and run these commands.
+Open a terminal in the project folder (the one containing `manage.py`) and run these commands.
 
 ### Mac / Linux
 

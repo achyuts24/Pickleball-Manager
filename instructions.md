@@ -148,5 +148,5 @@ The app was simplified so the code is easier to explain. These parts of the spec
 ## Definition of done
 - `python manage.py check` passes with no warnings; `python manage.py makemigrations --check` reports no pending changes
 - All tests pass
-- README covers: clone → venv → `pip install -r requirements.txt` → copy `.env.example` → `makemigrations` → `migrate` → `createsuperuser` → `seed_demo` → `runserver`
+- README covers: venv → `pip install -r requirements.txt` → copy `.env.example` → `makemigrations` → `migrate` → `createsuperuser` → `seed_demo` → `runserver`
 - Demo scenario works end to end: create a 4-team, 4-week league with 16 games split 5/4/4/3, generate the schedule, log scores as players, confirm, view standings as a logged-out spectator
