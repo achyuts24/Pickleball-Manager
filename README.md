@@ -141,25 +141,33 @@ everything, and the AI never changes the database.
 
 ## Deploying to Render (free)
 
-The project includes everything Render needs: `render.yaml` (what to create), `build.sh` (runs on
-every deploy) and `.python-version`.
+1. Sign up at <https://render.com> with your GitHub account.
+2. Click **New → Web Service**, choose the `Pickleball-Manager` repository (if it isn't listed,
+   click "Configure GitHub" and give Render access), and fill in:
 
-1. Sign up at <https://render.com> with your GitHub account, and allow Render to access the
-   `Pickleball-Manager` repository.
-2. In the Render dashboard click **New → Blueprint**, pick the repository, and fill in the values it
-   asks for:
-   - `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`: your admin login for `/admin/`
-   - `DEMO_PASSWORD`: the password for all demo accounts (don't reuse `pickleball123`, since it's
-     published above)
-3. Click **Apply**. Render creates the PostgreSQL database and the website, then runs `build.sh`,
-   which sets up the database, your admin account and the demo league. The site appears at
-   `https://pickleball-manager.onrender.com` (or a similar address shown in the dashboard).
+   | Field | Value |
+   |---|---|
+   | Name | `pickleball-manager` |
+   | Language | Python 3 |
+   | Branch | `main` |
+   | Build Command | `./build.sh` |
+   | Start Command | `./start.sh` |
+   | Instance Type | Free |
 
-Free plan limits:
+3. Click **Deploy Web Service**. When the logs show `Listening at`, open the address at the top of
+   the page (e.g. `https://pickleball-manager.onrender.com`) and log in with the demo accounts above.
+
+No database or environment variables are needed: `start.sh` creates the database and the demo league
+each time the site starts.
+
+Good to know (free plan):
 - The site sleeps after 15 minutes without visitors; the next visit takes about a minute to load.
-- Render deletes free databases 30 days after creation (plus a 14-day grace period).
-- To turn on the AI assistant online, add `AI_ENABLED=True` and `ANTHROPIC_API_KEY` under the web
-  service's **Environment** tab.
+- Each restart or wake-up resets the site to the fresh demo data, so changes made online don't last.
+- The demo password `pickleball123` is public in this README. To use your own, add an environment
+  variable `DEMO_PASSWORD` in the service's **Environment** tab.
+- Optional environment variables: `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD`,
+  `DJANGO_SUPERUSER_FIRST_NAME` and `DJANGO_SUPERUSER_LAST_NAME` create an admin account for
+  `/admin/`; `AI_ENABLED=True` and `ANTHROPIC_API_KEY` turn on the AI assistant.
 
 ---
 
@@ -186,7 +194,7 @@ scoring/              score entry and confirmation, audit log, standings, public
 ai_assistant/         optional AI features
 templates/            HTML pages
 e2e/                  end-to-end tests of the whole site
-render.yaml, build.sh deployment to Render
+build.sh, start.sh  deployment to Render
 ```
 
 Most of the logic lives in each app's `services.py`, and the views stay short.
